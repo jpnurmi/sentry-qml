@@ -8,9 +8,9 @@
     "run-qttest": "node run-qttest.mjs"
   },
   "dependencies": {
-    "@playwright/test": "1.65.1",
-    "@sentry/browser": "11.19.0",
-    "@sentry/wasm": "11.19.0",
+    "@playwright/test": "1.65.2",
+    "@sentry/browser": "11.23.0",
+    "@sentry/wasm": "11.23.0",
     "esbuild": "0.28.2"
   }
 }

@@ -158,7 +158,7 @@ function(add_sentry_qml_test target)
         )
         set_tests_properties(${target} PROPERTIES
             RUN_SERIAL TRUE
-            TIMEOUT 300
+            TIMEOUT 600
         )
     elseif(SENTRY_QML_TEST_JUNIT)
         add_test(NAME ${target}

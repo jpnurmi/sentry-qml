@@ -108,12 +108,14 @@ if(WIN32)
     set(runtime_path "PATH=${install_dir}/bin;${qt_prefix}/bin;$ENV{PATH}")
 elseif(APPLE)
     set(runtime_path "DYLD_LIBRARY_PATH=${install_dir}/lib:${qt_prefix}/lib:$ENV{DYLD_LIBRARY_PATH}")
+    set(framework_path "DYLD_FRAMEWORK_PATH=${qt_prefix}/lib:$ENV{DYLD_FRAMEWORK_PATH}")
 else()
     set(runtime_path "LD_LIBRARY_PATH=${install_dir}/lib:${qt_prefix}/lib:$ENV{LD_LIBRARY_PATH}")
 endif()
 execute_process(
     COMMAND "${CMAKE_COMMAND}" -E env
         "${runtime_path}"
+        ${framework_path}
         "SENTRY_QML_INSTALLED_IMPORT_PATH=${install_dir}/lib/qml"
         "${executable}"
     RESULT_VARIABLE result

@@ -8,6 +8,7 @@ extern "C" {
 #include <QtCore/qcoreapplication.h>
 #include <QtCore/qeventloop.h>
 #include <QtCore/qfile.h>
+#include <QtCore/qiodevice.h>
 #include <QtCore/qmetaobject.h>
 #include <QtCore/qmutex.h>
 #include <QtCore/qobject.h>
@@ -71,6 +72,37 @@ private:
     QNetworkAccessManager *m_manager;
 };
 
+class SentryQtBodyFile : public QIODevice
+{
+public:
+    QString fileName() const { return m_file.fileName(); }
+    void setFileName(const QString &fileName) { m_file.setFileName(fileName); }
+
+    void setRange(qint64 offset, qint64 size)
+    {
+        m_offset = offset;
+        m_size = size;
+    }
+
+    bool open(OpenMode mode) override
+    {
+        return m_file.open(mode) && m_file.seek(m_offset) && QIODevice::open(mode | QIODevice::Unbuffered);
+    }
+
+    qint64 size() const override { return m_size; }
+
+    bool seek(qint64 pos) override { return QIODevice::seek(pos) && m_file.seek(m_offset + pos); }
+
+protected:
+    qint64 readData(char *data, qint64 maxSize) override { return m_file.read(data, qMin(maxSize, m_size - pos())); }
+    qint64 writeData(const char *, qint64) override { return -1; }
+
+private:
+    QFile m_file;
+    qint64 m_offset = 0;
+    qint64 m_size = 0;
+};
+
 class SentryQtHttpClient
 {
 public:
@@ -110,7 +142,7 @@ public:
         request.setTransferTimeout(RequestTimeoutMs);
 
         QNetworkReply *reply = nullptr;
-        QFile bodyFile;
+        SentryQtBodyFile bodyFile;
         size_t bodyLength = 0;
         const char *body = sentry_http_request_get_body(httpRequest, &bodyLength);
         if (body) {
@@ -132,6 +164,12 @@ public:
             }
 #endif
             if (!bodyFile.fileName().isEmpty()) {
+                const size_t bodyOffset = sentry_http_request_get_body_file_offset(httpRequest);
+                if (bodyOffset > static_cast<size_t>(std::numeric_limits<qint64>::max())
+                    || bodyLength > static_cast<size_t>(std::numeric_limits<qint64>::max())) {
+                    return 0;
+                }
+                bodyFile.setRange(static_cast<qint64>(bodyOffset), static_cast<qint64>(bodyLength));
                 if (!bodyFile.open(QIODevice::ReadOnly)) {
                     return 0;
                 }
@@ -234,7 +272,7 @@ sentry_transport_t *sentryQtTransportNew(QQmlNetworkAccessManagerFactory *factor
     return transport;
 }
 
-extern "C" sentry_transport_t *sentry__transport_new_default(void)
+extern "C" sentry_transport_t *sentry_transport_new_default(void)
 {
     return sentryQtTransportNew(nullptr);
 }

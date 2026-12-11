@@ -20,7 +20,7 @@ jobs:
         include:
           - name: Sentry Native SDK
             path: modules/sentry-native
-            pattern: '^v?[0-9]+\.[0-9]+\.[0-9]+$'
+            pattern: '^v?[0-9]+\.[0-9]+\.[0-9]+(-(alpha|beta|rc)\.[0-9]+)?$'
           - name: Sentry Cocoa SDK
             path: modules/sentry-cocoa
             pattern: '^v?[0-9]+\.[0-9]+\.[0-9]+$'

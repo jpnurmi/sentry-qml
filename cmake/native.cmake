@@ -61,6 +61,9 @@ if(TARGET sentry-crash)
 
     if(NOT SENTRY_ENABLE_INSTALL)
         install(TARGETS sentry-crash RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")
+        if(TARGET sentry-wer)
+            install(TARGETS sentry-wer RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")
+        endif()
     endif()
 endif()
 

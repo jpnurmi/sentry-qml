@@ -58,6 +58,10 @@ if(TARGET sentry-crash)
     if(SENTRY_SCREENSHOT STREQUAL "custom")
         target_link_libraries(sentry-crash PRIVATE Qt6::Gui)
     endif()
+
+    if(NOT SENTRY_ENABLE_INSTALL)
+        install(TARGETS sentry-crash RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")
+    endif()
 endif()
 
 if(SENTRY_TRANSPORT STREQUAL "custom")
@@ -87,12 +91,10 @@ if(SENTRY_SCREENSHOT STREQUAL "custom")
     set(SENTRY_QML_QT_SCREENSHOT_SOURCE "${PROJECT_SOURCE_DIR}/src/native/sentryqtscreenshot.cpp")
 
     target_sources(sentry PRIVATE "${SENTRY_QML_QT_SCREENSHOT_SOURCE}")
-    target_include_directories(sentry PRIVATE "${SENTRY_NATIVE_DIR}/src")
     target_link_libraries(sentry PRIVATE Qt6::Core Qt6::Gui)
 
     if(TARGET sentry-crash)
         target_sources(sentry-crash PRIVATE "${SENTRY_QML_QT_SCREENSHOT_SOURCE}")
-        target_include_directories(sentry-crash PRIVATE "${SENTRY_NATIVE_DIR}/src")
         target_link_libraries(sentry-crash PRIVATE Qt6::Core Qt6::Gui)
     endif()
 endif()

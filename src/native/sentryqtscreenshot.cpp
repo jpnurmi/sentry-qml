@@ -1,7 +1,3 @@
-extern "C" {
-#include <sentry_screenshot.h>
-}
-
 #include <QtCore/qcoreapplication.h>
 #include <QtCore/qfile.h>
 #include <QtCore/qmetaobject.h>
@@ -10,23 +6,22 @@ extern "C" {
 #include <QtGui/qpixmap.h>
 #include <QtGui/qscreen.h>
 
+#include <cstdint>
 #include <memory>
 
 namespace {
 
-QString pathToString(const sentry_path_t *path)
+QString pathToString(const char *path)
 {
     if (!path) {
         return {};
     }
 
 #if defined(Q_OS_WIN)
-    if (path->path_w) {
-        return QString::fromWCharArray(path->path_w);
-    }
+    return QString::fromUtf8(path);
+#else
+    return QFile::decodeName(path);
 #endif
-
-    return path->path ? QFile::decodeName(path->path) : QString {};
 }
 
 QGuiApplication *ensureGuiApplication(std::unique_ptr<QGuiApplication> *ownedApplication)
@@ -64,21 +59,21 @@ bool grabPrimaryScreen(const QString &path)
 
 } // namespace
 
-extern "C" bool sentry__screenshot_capture(const sentry_path_t *path, uint32_t)
+extern "C" int sentry_screenshot_capture(const char *path, uint32_t)
 {
     const QString screenshotPath = pathToString(path);
     if (screenshotPath.isEmpty()) {
-        return false;
+        return 1;
     }
 
     std::unique_ptr<QGuiApplication> ownedApplication;
     QGuiApplication *application = ensureGuiApplication(&ownedApplication);
     if (!application) {
-        return false;
+        return 1;
     }
 
     if (QThread::currentThread() == application->thread()) {
-        return grabPrimaryScreen(screenshotPath);
+        return grabPrimaryScreen(screenshotPath) ? 0 : 1;
     }
 
     bool captured = false;
@@ -88,5 +83,5 @@ extern "C" bool sentry__screenshot_capture(const sentry_path_t *path, uint32_t)
                                                        captured = grabPrimaryScreen(screenshotPath);
                                                    },
                                                    Qt::BlockingQueuedConnection);
-    return invoked && captured;
+    return invoked && captured ? 0 : 1;
 }

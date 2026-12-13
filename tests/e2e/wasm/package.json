@@ -9,8 +9,8 @@
   },
   "dependencies": {
     "@playwright/test": "1.65.2",
-    "@sentry/browser": "11.23.0",
-    "@sentry/wasm": "11.23.0",
+    "@sentry/browser": "11.26.0",
+    "@sentry/wasm": "11.26.0",
     "esbuild": "0.28.2"
   }
 }
